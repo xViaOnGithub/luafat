@@ -37,6 +37,8 @@ return function (pieceTypes, config)
         pieceTypes = pieceTypes,
         config = setmetatable(config or {}, DEFAULT_CONFIG),
 
+        garbageQueue = {}, -- Index is which column, key is how much garbage
+
         -- Callbacks
         placeCallbacks = {},
         topOutCallbacks = {},
