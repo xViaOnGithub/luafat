@@ -1,6 +1,6 @@
-local pulse = require("src.puzzle.src.utils.pulse")
+local pulse = require("lib.luafat.src.utils.pulse")
 
-local newActivePiece = require("src.puzzle.src.GameState.ActivePiece.factory")
+local newActivePiece = require("lib.luafat.src.GameState.ActivePiece.factory")
 
 -----------------
 --  CONSTANTS  --
@@ -97,8 +97,6 @@ local GameState = {
     rotateDebounce        = false,
     reverseRotateDebounce = false,
     flipRotateDebounce    = false,
-
-    garbageQueue = {}, -- Index is the column, key is how much garbage
 
     toppedOut = false -- Set when a piece is obstructed when it spawns, to run a callback and make room at the begining of the next step
 }

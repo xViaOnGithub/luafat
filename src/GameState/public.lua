@@ -1,4 +1,4 @@
-local public = require("src.puzzle.src.utils.bridge") -- TODO: Needs a better name or to change for it works
+local public = require("lib.luafat.src.utils.bridge") -- TODO: Needs a better name or to change for it works
 
 local PublicGameState = {}
 PublicGameState.__index = PublicGameState
@@ -37,6 +37,11 @@ end
 function PublicGameState:queueGarbage(column)
     local garbageQueue = public.getPrivate(self).garbageQueue
     garbageQueue[column] = (garbageQueue[column] or 0) + 1
+end
+
+function PublicGameState:getGarbage()
+    local garbageQueue = public.getPrivate(self).garbageQueue
+    return garbageQueue
 end
 
 function PublicGameState:step(dt, inputs)

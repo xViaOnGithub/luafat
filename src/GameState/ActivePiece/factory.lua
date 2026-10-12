@@ -1,9 +1,9 @@
-local privateMeta = require("src.puzzle.src.GameState.ActivePiece.init")
+local privateMeta = require("lib.luafat.src.GameState.ActivePiece.init")
 
-local horizontalMovement = require("src.puzzle.src.GameState.ActivePiece.horizontal_movement")
-local verticalMovement = require("src.puzzle.src.GameState.ActivePiece.vertical_movement")
-local rotation = require("src.puzzle.src.GameState.ActivePiece.rotation")
-local lock = require("src.puzzle.src.GameState.ActivePiece.lock")
+local horizontalMovement = require("lib.luafat.src.GameState.ActivePiece.horizontal_movement")
+local verticalMovement = require("lib.luafat.src.GameState.ActivePiece.vertical_movement")
+local rotation = require("lib.luafat.src.GameState.ActivePiece.rotation")
+local lock = require("lib.luafat.src.GameState.ActivePiece.lock")
 
 return function(config, playfield, pieceType)
     local self = setmetatable({

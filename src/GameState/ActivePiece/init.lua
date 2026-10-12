@@ -1,4 +1,4 @@
-local pulse = require("src.puzzle.src.utils.pulse")
+local pulse = require("lib.luafat.src.utils.pulse")
 
 -- TODO: Should the helper scripts lock lock.lua be required here instead of inserted into the piece in factory.lua...?
 

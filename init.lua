@@ -3,13 +3,13 @@
 -- TODO: Description and credits (and maybe license too? if that's allowed. might need to be at the end of the file or its own section so its clear where)
 -- For now, here's a link the original game's GitHub repository: https://github.com/Poobslag/turbofat
 
-local bridge = require("src.puzzle.src.utils.bridge")
+local bridge = require("lib.luafat.src.utils.bridge")
 
 -- Factory functions TODO MOVE TO ITS OWN FILE?
-local newGameState = require("src.puzzle.src.GameState.factory")
-local newPieceType = require("src.puzzle.src.PieceType.factory")
-local newKickTable = require("src.puzzle.src.KickTable.factory")
-local newFlavor = require("src.puzzle.src.Flavor.factory")
+local newGameState = require("lib.luafat.src.GameState.factory")
+local newPieceType = require("lib.luafat.src.PieceType.factory")
+local newKickTable = require("lib.luafat.src.KickTable.factory")
+local newFlavor = require("lib.luafat.src.Flavor.factory")
 
 local M = {}
 

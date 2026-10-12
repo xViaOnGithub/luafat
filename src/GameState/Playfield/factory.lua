@@ -1,6 +1,6 @@
-local bridge = require("src.puzzle.src.utils.bridge")
+local bridge = require("lib.luafat.src.utils.bridge")
 
-local privateMeta = require("src.puzzle.src.GameState.Playfield.init")
+local privateMeta = require("lib.luafat.src.GameState.Playfield.init")
 
 
 local function generateGrid(width, height)

@@ -1,7 +1,7 @@
-local bridge = require("src.puzzle.src.utils.bridge")
+local bridge = require("lib.luafat.src.utils.bridge")
 
-local privateMeta = require("src.puzzle.src.PieceType.init")
-local publicMeta = require("src.puzzle.src.PieceType.public")
+local privateMeta = require("lib.luafat.src.PieceType.init")
+local publicMeta = require("lib.luafat.src.PieceType.public")
 
 
 -- Workaround for table.maxn being removed in Lua 5.2
