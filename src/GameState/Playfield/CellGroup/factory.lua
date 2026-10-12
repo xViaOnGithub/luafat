@@ -1,7 +1,7 @@
-local bridge = require("src.puzzle.src.utils.bridge") -- TODO: Change how this module works
+local bridge = require("lib.luafat.src.utils.bridge") -- TODO: Change how this module works
 
-local privateMeta = require("src.puzzle.src.GameState.Playfield.CellGroup.init")
-local publicMeta = require("src.puzzle.src.GameState.Playfield.CellGroup.public")
+local privateMeta = require("lib.luafat.src.GameState.Playfield.CellGroup.init")
+local publicMeta = require("lib.luafat.src.GameState.Playfield.CellGroup.public")
 
 local function newPrivate(flavorsArray, unbreakable, garbage)
     local self = setmetatable({

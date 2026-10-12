@@ -1,4 +1,4 @@
-local bridge = require("src.puzzle.src.utils.bridge")
+local bridge = require("lib.luafat.src.utils.bridge")
 
 local PublicCellGroup = {}
 PublicCellGroup.__index = PublicCellGroup

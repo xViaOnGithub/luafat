@@ -1,4 +1,4 @@
-local newCellGroup = require("src.puzzle.src.GameState.Playfield.CellGroup.factory")
+local newCellGroup = require("lib.luafat.src.GameState.Playfield.CellGroup.factory")
 
 
 local Playfield = {}
