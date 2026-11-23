@@ -13,7 +13,7 @@ return function(config, playfield, pieceType)
             ["type"] = pieceType, -- Private data of it's PieceType
 
             -- Pre-Spawn
-            spawnWarmup = config.preSpawnDurationSeconds, -- A timer when in pre-spawn, deleted upon spawning -- TODO: give name that indicate it's a timer or flag
+            spawnAge = 0 - config.preSpawnDurationSeconds, -- How long since the piece has spawned (negative during pre-spawn)
         }, privateMeta)
 
     -- Initialize lock first; Movement scripts below rely on it

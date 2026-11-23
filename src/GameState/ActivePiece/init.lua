@@ -256,8 +256,10 @@ function Piece:_step(dt, inputs, rotatePress, reverseRotatePress, flipRotatePres
     local firstStep = not self.firstStepTaken
     self.firstStepTaken = true
 
+    self.spawnAge = self.spawnAge + dt
+
     -- TODO: Have configs that can make this work identially to Turbo Fat, including charging up initial DAS, 
-    if self.spawnWarmup then
+    if self.spawnAge < 0 then
         -- Set shape from inputs
         -- DEBT: This assumes the piece has 4 total states
         if inputs.rotateFlip or (inputs.rotate and inputs.rotateReverse) then
@@ -296,21 +298,22 @@ function Piece:_step(dt, inputs, rotatePress, reverseRotatePress, flipRotatePres
         local skipFromLock
         self.preSpawnSkipDebounceLock, skipFromLock = pulse(self.preSpawnSkipDebounceLock, inputs.lock, dt, PRE_SPAWN_SKIP_DELAY_FROM_HOLDING_LOCK_SECONDS)
 
-        self.spawnWarmup = self.spawnWarmup - dt
 
-        if self.spawnWarmup <= 0 or skipFromLock and not (firstStep and skipFromLock == "start") then
-            self.spawnWarmup = nil
-
-            -- Top-Out check
-            if not self:_move(false, nil, nil, nil, nil, nil, true, false) then -- Destroy any garbage the piece is overlapping if this check succeeds
-                -- Go back into pre-spawn
-                self.spawnWarmup = config.preSpawnDurationSeconds
+        if skipFromLock and not (firstStep and skipFromLock == "start") then
+            -- Check if the piece fits where it is
+            if self:_move(false, nil, nil, nil, nil, nil, true, false) then -- Destroy any garbage the piece is overlapping if this check succeeds
+                self.spawnAge = 0 -- Spawn the piece
+            else
+                -- Top-out
+                self.spawnAge = 0 - config.preSpawnDurationSeconds -- Go back into pre-spawn
                 return "obstructed spawn"
             end
         end
 
-        if self.spawnWarmup then return end -- Stop if pre-spawn hasn't ended yet
+        if self.spawnAge < 0 then return end -- Stop if pre-spawn hasn't ended yet
     end
+
+    -- TODO: Move the top-out check here
 
     self.rotation:step(inputs, dt, rotatePress, reverseRotatePress, flipRotatePress)
     self.horizontalMovement:step(inputs, config, dt)
