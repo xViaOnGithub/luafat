@@ -306,9 +306,9 @@ function Piece:_step(dt, inputs, rotatePress, reverseRotatePress, flipRotatePres
     end
 
     -- Check for top-out
-    -- TODO: Only needs to run when the piece spawns
+    -- NOTE: This runs every step post-spawn
     if not self:_move(false, nil, nil, nil, nil, nil, true, false) then -- Destroy overlapped garbage, if needed
-        return "obstructed spawn"
+        return "obstructed"
     end
 
 

@@ -312,7 +312,7 @@ function GameState:step(dt, currentInputs)
             self:placeGarbage()
         end
 
-    elseif pieceStatus == "obstructed spawn" then -- Topped out
+    elseif pieceStatus == "obstructed" then -- Topped out
         self.toppedOut = true
         self:runTopOutCallbacks()
     end
