@@ -42,6 +42,18 @@ return function (pieceTypes, config)
         -- Callbacks
         placeCallbacks = {},
         topOutCallbacks = {},
+
+        inputs = {
+            -- These are false when a button is up, and the elapsed time the button was held if down 
+            left = false,
+            right = false,
+            rotate = false,
+            rotateReverse = false,
+            rotateFlip = false,
+            softDrop = false,
+            instantDrop = false,
+            lock = false
+        },
     }, privateMeta)
     private.playfield = newPlayfield(private)
 

@@ -6,16 +6,6 @@ local newActivePiece = require("lib.luafat.src.GameState.ActivePiece.factory")
 --  CONSTANTS  --
 -----------------
 
-local INPUTS_TEMPLATE = {
-    left = false,
-    right = false,
-    rotate = false,
-    rotateReverse = false,
-    rotateFlip = false,
-    softDrop = false,
-    instantDrop = false,
-    lock = false
-}
 
 ------------------------
 --  HELPER FUNCTIONS  --
@@ -32,6 +22,7 @@ local function printTableToError(tbl)
 end
 --]]
 
+--[[
 -- Returns a NEW TABLE with all the keys of arg #1, with arg #2 values, with arg #1 values as a fallback
 -- TODO: A more thorough was to determine whether an input is valid than just allowTypeMismatches. Maybe a list/range of allowed values, or maybe some sort of (metadata?) table of functions to test against?
 -- TODO: Copy recursively?
@@ -64,7 +55,7 @@ local function defaultsTable(tbl, template, allowTypeMismatches)
 
     return output
 end
-
+--]]
 
 --[[
 -- Returns a number
@@ -319,14 +310,24 @@ end
 
 --#endregion
 
-function GameState:step(dt, inputs)
+function GameState:step(dt, currentInputs)
     local bag = self.bag
     local playfield = self.playfield
     local config = self.config
+    local inputs = self.inputs
 
     -- TODO: Parameters need to be far stricter in what's accepted to prevent errors
     dt = dt or 0.0167 -- About ~59.9/sec
-    inputs = defaultsTable(inputs, INPUTS_TEMPLATE)
+
+
+    -- Track if and how long each key is held
+    for k,v in pairs(inputs) do
+        if currentInputs[k] then
+            self.inputs[k] = (v or 0) + dt
+        else
+            self.inputs[k] = false
+        end
+    end
 
 
     -- Clear rows to make room if topped out last step
