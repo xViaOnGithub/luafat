@@ -297,23 +297,20 @@ function Piece:_step(dt, inputs, rotatePress, reverseRotatePress, flipRotatePres
         -- If a drop button is down, set the timer to 0 and move on to regular movement. Otherwise stop here
         local skipFromLock
         self.preSpawnSkipDebounceLock, skipFromLock = pulse(self.preSpawnSkipDebounceLock, inputs.lock, dt, PRE_SPAWN_SKIP_DELAY_FROM_HOLDING_LOCK_SECONDS)
-
-
         if skipFromLock and not (firstStep and skipFromLock == "start") then
-            -- Check if the piece fits where it is
-            if self:_move(false, nil, nil, nil, nil, nil, true, false) then -- Destroy any garbage the piece is overlapping if this check succeeds
-                self.spawnAge = 0 -- Spawn the piece
-            else
-                -- Top-out
-                self.spawnAge = 0 - config.preSpawnDurationSeconds -- Go back into pre-spawn
-                return "obstructed spawn"
-            end
+            self.spawnAge = 0 -- Spawn the piece now
         end
+
 
         if self.spawnAge < 0 then return end -- Stop if pre-spawn hasn't ended yet
     end
 
-    -- TODO: Move the top-out check here
+    -- Check for top-out
+    -- TODO: Only needs to run when the piece spawns
+    if not self:_move(false, nil, nil, nil, nil, nil, true, false) then -- Destroy overlapped garbage, if needed
+        return "obstructed spawn"
+    end
+
 
     self.rotation:step(inputs, dt, rotatePress, reverseRotatePress, flipRotatePress)
     self.horizontalMovement:step(inputs, config, dt)
