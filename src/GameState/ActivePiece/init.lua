@@ -259,7 +259,7 @@ function Piece:_step(dt, inputs, rotatePress, reverseRotatePress, flipRotatePres
     self.spawnAge = self.spawnAge + dt
 
     -- TODO: Have configs that can make this work identially to Turbo Fat, including charging up initial DAS, 
-    if self.spawnAge < 0 then
+    if self.spawnAge < 0 then -- TODO: Force pre-spawn to run if this is the first step
         -- Set shape from inputs
         -- DEBT: This assumes the piece has 4 total states
         if inputs.rotateFlip or (inputs.rotate and inputs.rotateReverse) then
