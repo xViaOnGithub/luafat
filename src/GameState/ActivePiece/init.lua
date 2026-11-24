@@ -312,7 +312,7 @@ function Piece:_step(dt, inputs, rotatePress, reverseRotatePress, flipRotatePres
     end
 
 
-    self.rotation:step(inputs, dt, rotatePress, reverseRotatePress, flipRotatePress)
+    self.rotation:step(inputs, dt, flipRotatePress)
     self.horizontalMovement:step(inputs, config, dt)
     self.verticalMovement:step(inputs, config, dt)
 

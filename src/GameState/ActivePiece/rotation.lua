@@ -1,6 +1,10 @@
 local pulse = require("lib.luafat.src.utils.pulse")
 
-local T = {}
+local T = {
+    rotatePulse = false,
+    rotateReversePulse = false,
+    rotateFlipPulse = false,
+}
 T.__index = T
 
 
@@ -101,6 +105,7 @@ function T.initialize(piece)
             lock = piece.lock,
 
             -- Flip rollback
+            -- TODO: Move constants to metatable
             rotateDownElapsed = 0,
             reverseRotateDownElapsed = 0,
             flipComboDebounce = false,
@@ -114,16 +119,39 @@ end
 --  FOR USE IN Piece  --
 ------------------------
 
-function T:step(inputs, dt, rotatePress, reverseRotatePress, flipRotatePress)
+function T:step(inputs, dt)
+    local piece = self.piece
     local config = self.config
+
+    --#region Get debounced rotate key inputs; Ignore key presses from before the piece spawned
+        local rotatePress, rotateReversePress, rotateFlipPress
+
+        -- Rotate
+        self.rotatePulse, rotatePress = pulse(
+            self.rotatePulse,
+            inputs.rotate and inputs.rotate <= piece.spawnAge
+        )
+
+        -- Reverse Rotate
+        self.rotateReversePulse, rotateReversePress = pulse(
+            self.rotateReversePulse,
+            inputs.rotateReverse and inputs.rotateReverse <= piece.spawnAge
+        )
+
+        -- Flip Rotate
+        self.rotateFlipPulse, rotateFlipPress = pulse(
+            self.rotateFlipPulse,
+            inputs.rotateFlip and inputs.rotateFlip <= piece.spawnAge
+        )
+    --#endregion
 
     if self:flipCombo(inputs, config, dt) then -- This is first because it needs to run every step to work properly; TODO: Separate this?
         self:rotate("flip", config)
-    elseif flipRotatePress then
+    elseif rotateFlipPress then
         self:rotate("flip", config)
     elseif rotatePress then
         self:rotate(1, config) -- Usually clockwise
-    elseif reverseRotatePress then
+    elseif rotateReversePress then
         self:rotate(-1, config) -- Usually counter-clockwise
     end
 end

@@ -287,16 +287,9 @@ function GameState:step(dt, currentInputs)
         table.remove(bag, 1)
     end
 
-    -- Rotation Key Debounce
-    -- TODO: This should probably be handled by the piece, since it'll need to know how long each was pressed for if it's gonna get rollbacks, and its probably better to put pulse() near where its results are used
-    local rotatePress, reverseRotatePress, flipRotatePress
-    self.rotateDebounce, rotatePress = pulse(self.rotateDebounce, inputs.rotate)
-    self.reverseRotateDebounce, reverseRotatePress = pulse(self.reverseRotateDebounce, inputs.rotateReverse)
-    self.flipRotateDebounce, flipRotatePress = pulse(self.flipRotateDebounce, inputs.rotateFlip)
-
     -- Step the piece
     -- TODO: What if there is no piece?
-    local pieceStatus = self.activePiece:_step(dt, inputs, rotatePress, reverseRotatePress, flipRotatePress)
+    local pieceStatus = self.activePiece:_step(dt, inputs)
     if pieceStatus == "placed" then
         self.activePiece = nil -- Delete the ActivePiece object after it writes to the Playfield grid
 
