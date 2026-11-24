@@ -58,7 +58,8 @@ function T:flipCombo(inputs, config, dt)
     local piece = self.piece
 
 
-    if not (self.rotateElapsed or self.rotateReverseElapsed) then
+    -- TODO: Does this happen at times it shouldn't?
+    if not (inputs.rotate or inputs.rotateReverse) then
         -- Store the current position and shape
         self.flipRollbackColumn = piece.column
         self.flipRollbackRow = piece.row
@@ -67,21 +68,14 @@ function T:flipCombo(inputs, config, dt)
     end
 
 
-    if inputs.rotate then
-        self.rotateElapsed = (self.rotateElapsed or 0) + dt
-    else
-        self.rotateElapsed = false
-    end
-    if inputs.rotateReverse then
-        self.rotateReverseElapsed = (self.rotateReverseElapsed or 0) + dt
-    else
-        self.rotateReverseElapsed = false
-    end
+    if inputs.rotate and inputs.rotateReverse and   -- Both rotate keys are down
+        -- Both keys down before piece spawned 
+        inputs.rotate        <= piece.spawnAge and  -- Rotate pressed after piece spawned
+        inputs.rotateReverse <= piece.spawnAge and  -- Rotate reverse pressed after piece spawned
+        -- Both keys down within the flip combo's time window
+        inputs.rotate        <= config.rotateFlipComboWindowSeconds and
+        inputs.rotateReverse <= config.rotateFlipComboWindowSeconds then
 
-
-    if self.rotateElapsed and self.rotateReverseElapsed and
-    self.rotateElapsed <= config.rotateFlipComboWindowSeconds and
-    self.rotateReverseElapsed <= config.rotateFlipComboWindowSeconds then
         if not self.flipComboDebounce then
             self.flipComboDebounce = true
 
@@ -106,8 +100,6 @@ function T.initialize(piece)
 
             -- Flip rollback
             -- TODO: Move constants to metatable
-            rotateDownElapsed = 0,
-            reverseRotateDownElapsed = 0,
             flipComboDebounce = false,
             flipRollbackColumn = 0,
             flipRollbackRow = 0,
@@ -145,7 +137,7 @@ function T:step(inputs, dt)
         )
     --#endregion
 
-    if self:flipCombo(inputs, config, dt) then -- This is first because it needs to run every step to work properly; TODO: Separate this?
+    if self:flipCombo(inputs, config, dt, piece.spawnAge) then -- This is first because it needs to run every step to work properly; TODO: Separate this?
         self:rotate("flip", config)
     elseif rotateFlipPress then
         self:rotate("flip", config)
