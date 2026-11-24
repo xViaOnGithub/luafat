@@ -51,22 +51,38 @@ function T:rotate(shapeOffset, config)
     return false
 end
 
+
+-- Stores the current position and shape of the piece
+function T:savePieceState()
+    local piece = self.piece
+    local state = self.saveState
+
+    state.column = piece.column
+    state.row = piece.row
+    state.shape = piece.shape
+    state.upwardKicks = piece.upwardKicks
+end
+
+
+-- Safely restores the saved piece state from T:savePieceState using the move function 
+function T:loadPieceState()
+    local piece = self.piece
+
+    piece:_move(false, nil, nil, self.flipRollbackColumn, self.flipRollbackRow, self.flipRollbackShape)
+    piece.upwardKicks = self.flipRollbackUpwardKicks
+end
+
+
 -- Returns whether to flip the piece from pressing the regular and reverse rotate buttons at the same time
 -- There is a time window tis can be done within, and the piece will teleport back to where it was before the combo started upon success
 -- TODO: Doesn't roll back the lock yet
 function T:flipCombo(inputs, config, dt)
     local piece = self.piece
 
-
     -- TODO: Does this happen at times it shouldn't?
     if not (inputs.rotate or inputs.rotateReverse) then
-        -- Store the current position and shape
-        self.flipRollbackColumn = piece.column
-        self.flipRollbackRow = piece.row
-        self.flipRollbackShape = piece.shape
-        self.flipRollbackUpwardKicks = piece.upwardKicks
+        self:savePieceState()
     end
-
 
     if inputs.rotate and inputs.rotateReverse and   -- Both rotate keys are down
         -- Both keys down before piece spawned 
@@ -78,11 +94,7 @@ function T:flipCombo(inputs, config, dt)
 
         if not self.flipComboDebounce then
             self.flipComboDebounce = true
-
-            -- Rollback the piece
-            piece:_move(false, nil, nil, self.flipRollbackColumn, self.flipRollbackRow, self.flipRollbackShape)
-            piece.upwardKicks = self.flipRollbackUpwardKicks
-
+            self:loadPieceState()
             return true -- Piece can now be flipped
         end
     else
@@ -93,18 +105,16 @@ end
 
 
 function T.initialize(piece)
-    return setmetatable({
+    local self = setmetatable({
             piece = piece,
             config = piece.config,
             lock = piece.lock,
-
-            -- Flip rollback
-            -- TODO: Move constants to metatable
-            flipComboDebounce = false,
-            flipRollbackColumn = 0,
-            flipRollbackRow = 0,
-            flipRollbackUpwardKicks = 0
+            saveState = {}, -- for piece state rollback on flip combo
     }, T)
+
+    self:savePieceState()
+
+    return self
 end
 
 ------------------------
