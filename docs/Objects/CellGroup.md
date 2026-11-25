@@ -2,4 +2,5 @@
 aliases:
   - cell
 ---
-#todo
+# Functions
+![[Bases/object functions.base]]
