@@ -1,0 +1,9 @@
+filters:
+  and:
+    - file.folder == "Functions/" + this.file.name
+views:
+  - type: table
+    name: All Functions
+    order:
+      - file.name
+      - description
