@@ -4,6 +4,13 @@ filters:
 views:
   - type: table
     name: All Functions
+    groupBy:
+      property: function type
+      direction: ASC
     order:
       - file.name
+      - function type
       - description
+    columnSize:
+      note.function type: 80
+    rowHeight: medium
