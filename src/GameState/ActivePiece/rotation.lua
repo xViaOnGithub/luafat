@@ -147,7 +147,7 @@ function T:step(inputs, dt)
         )
     --#endregion
 
-    if self:flipCombo(inputs, config, dt, piece.spawnAge) then -- This is first because it needs to run every step to work properly; TODO: Separate this?
+    if self:flipCombo(inputs, config, dt) then -- This is first because it needs to run every step to work properly; TODO: Separate this?
         self:rotate("flip", config)
     elseif rotateFlipPress then
         self:rotate("flip", config)
