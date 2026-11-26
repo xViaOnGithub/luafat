@@ -1,0 +1,4 @@
+---
+function type: Iterator
+description:
+---
