@@ -256,8 +256,10 @@ function Piece:_step(dt, inputs, rotatePress, reverseRotatePress, flipRotatePres
     local firstStep = not self.firstStepTaken
     self.firstStepTaken = true
 
+    self.spawnAge = self.spawnAge + dt
+
     -- TODO: Have configs that can make this work identially to Turbo Fat, including charging up initial DAS, 
-    if self.spawnWarmup then
+    if self.spawnAge < 0 then -- TODO: Force pre-spawn to run if this is the first step
         -- Set shape from inputs
         -- DEBT: This assumes the piece has 4 total states
         if inputs.rotateFlip or (inputs.rotate and inputs.rotateReverse) then
@@ -295,24 +297,22 @@ function Piece:_step(dt, inputs, rotatePress, reverseRotatePress, flipRotatePres
         -- If a drop button is down, set the timer to 0 and move on to regular movement. Otherwise stop here
         local skipFromLock
         self.preSpawnSkipDebounceLock, skipFromLock = pulse(self.preSpawnSkipDebounceLock, inputs.lock, dt, PRE_SPAWN_SKIP_DELAY_FROM_HOLDING_LOCK_SECONDS)
-
-        self.spawnWarmup = self.spawnWarmup - dt
-
-        if self.spawnWarmup <= 0 or skipFromLock and not (firstStep and skipFromLock == "start") then
-            self.spawnWarmup = nil
-
-            -- Top-Out check
-            if not self:_move(false, nil, nil, nil, nil, nil, true, false) then -- Destroy any garbage the piece is overlapping if this check succeeds
-                -- Go back into pre-spawn
-                self.spawnWarmup = config.preSpawnDurationSeconds
-                return "obstructed spawn"
-            end
+        if skipFromLock and not (firstStep and skipFromLock == "start") then
+            self.spawnAge = 0 -- Spawn the piece now
         end
 
-        if self.spawnWarmup then return end -- Stop if pre-spawn hasn't ended yet
+
+        if self.spawnAge < 0 then return end -- Stop if pre-spawn hasn't ended yet
     end
 
-    self.rotation:step(inputs, dt, rotatePress, reverseRotatePress, flipRotatePress)
+    -- Check for top-out
+    -- NOTE: This runs every step post-spawn
+    if not self:_move(false, nil, nil, nil, nil, nil, true, false) then -- Destroy overlapped garbage, if needed
+        return "obstructed"
+    end
+
+
+    self.rotation:step(inputs, dt, flipRotatePress)
     self.horizontalMovement:step(inputs, config, dt)
     self.verticalMovement:step(inputs, config, dt)
 

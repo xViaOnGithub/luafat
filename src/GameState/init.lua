@@ -6,84 +6,10 @@ local newActivePiece = require("lib.luafat.src.GameState.ActivePiece.factory")
 --  CONSTANTS  --
 -----------------
 
-local INPUTS_TEMPLATE = {
-    left = false,
-    right = false,
-    rotate = false,
-    rotateReverse = false,
-    rotateFlip = false,
-    softDrop = false,
-    instantDrop = false,
-    lock = false
-}
 
 ------------------------
 --  HELPER FUNCTIONS  --
 ------------------------
-
---[[
--- DEBUG
-local function printTableToError(tbl)
-    local entries = {}
-    for k, v in pairs(tbl) do
-        table.insert(entries, tostring(k) .. " = " .. tostring(v))
-    end
-    error("\n" .. table.concat(entries, "\n"), 2)
-end
---]]
-
--- Returns a NEW TABLE with all the keys of arg #1, with arg #2 values, with arg #1 values as a fallback
--- TODO: A more thorough was to determine whether an input is valid than just allowTypeMismatches. Maybe a list/range of allowed values, or maybe some sort of (metadata?) table of functions to test against?
--- TODO: Copy recursively?
--- WARNING: Is not recurvise; Will give direct access to the template's refrense pointers
-
-local function defaultsTable(tbl, template, allowTypeMismatches)
-    local output = {}
-
-    if type(template) ~= "table" then
-        error("bad arg #2: expected table, got " .. type(template), 2)
-    elseif type(tbl) ~= "table" then
-        -- Query a blank table instead of the input to functionally return a copy of the template
-        tbl = {}
-
-        --error("bad arg #1: expected table, got " .. type(tbl), 2)
-    end
-
-    for k, v in pairs(template) do
-        if tbl[k] == nil then
-            -- tbl doesn't have the key
-            output[k] = v
-        elseif (not allowTypeMismatches) and ( type(tbl[k]) ~= type(v) ) then
-            -- type mismatch
-            output[k] = v
-        else
-            -- tbl has the key
-            output[k] = tbl[k]
-        end
-    end
-
-    return output
-end
-
-
---[[
--- Returns a number
--- TODO: Should this go to a utils script?
-local function getTableLength(t)
-    if type(t) ~= "table" then
-        error("bad arg #1: expected table, got " .. type(t), 2)
-    end
-
-    local count = 0
-    local k = next(t)
-    while k ~= nil do
-        count = count + 1
-        k = next(t, k)
-    end
-
-    return count
-end
---]]
 
 
 -----------------
@@ -319,14 +245,24 @@ end
 
 --#endregion
 
-function GameState:step(dt, inputs)
+function GameState:step(dt, currentInputs)
     local bag = self.bag
     local playfield = self.playfield
     local config = self.config
+    local inputs = self.inputs
 
     -- TODO: Parameters need to be far stricter in what's accepted to prevent errors
     dt = dt or 0.0167 -- About ~59.9/sec
-    inputs = defaultsTable(inputs, INPUTS_TEMPLATE)
+
+
+    -- Track if and how long each key is held
+    for k,v in pairs(inputs) do
+        if currentInputs[k] then
+            self.inputs[k] = (v or 0) + dt
+        else
+            self.inputs[k] = false
+        end
+    end
 
 
     -- Clear rows to make room if topped out last step
@@ -351,16 +287,9 @@ function GameState:step(dt, inputs)
         table.remove(bag, 1)
     end
 
-    -- Rotation Key Debounce
-    -- TODO: This should probably be handled by the piece, since it'll need to know how long each was pressed for if it's gonna get rollbacks, and its probably better to put pulse() near where its results are used
-    local rotatePress, reverseRotatePress, flipRotatePress
-    self.rotateDebounce, rotatePress = pulse(self.rotateDebounce, inputs.rotate)
-    self.reverseRotateDebounce, reverseRotatePress = pulse(self.reverseRotateDebounce, inputs.rotateReverse)
-    self.flipRotateDebounce, flipRotatePress = pulse(self.flipRotateDebounce, inputs.rotateFlip)
-
     -- Step the piece
     -- TODO: What if there is no piece?
-    local pieceStatus = self.activePiece:_step(dt, inputs, rotatePress, reverseRotatePress, flipRotatePress)
+    local pieceStatus = self.activePiece:_step(dt, inputs)
     if pieceStatus == "placed" then
         self.activePiece = nil -- Delete the ActivePiece object after it writes to the Playfield grid
 
@@ -376,7 +305,7 @@ function GameState:step(dt, inputs)
             self:placeGarbage()
         end
 
-    elseif pieceStatus == "obstructed spawn" then -- Topped out
+    elseif pieceStatus == "obstructed" then -- Topped out
         self.toppedOut = true
         self:runTopOutCallbacks()
     end
