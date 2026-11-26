@@ -292,11 +292,9 @@ function Piece:_step(dt, inputs, rotatePress, reverseRotatePress, flipRotatePres
         -- TODO: Should anything be done if piece doesn't fit after spawn tables?
 
 
-
-        -- TODO: Also include soft drop and instant drop to cancel it
         -- If a drop button is down, set the timer to 0 and move on to regular movement. Otherwise stop here
         local skipFromLock
-        self.preSpawnSkipDebounceLock, skipFromLock = pulse(self.preSpawnSkipDebounceLock, inputs.lock, dt, PRE_SPAWN_SKIP_DELAY_FROM_HOLDING_LOCK_SECONDS)
+        self.preSpawnSkipDebounceLock, skipFromLock = pulse(self.preSpawnSkipDebounceLock, inputs.lock or inputs.softDrop or inputs.instantDrop, dt, PRE_SPAWN_SKIP_DELAY_FROM_HOLDING_LOCK_SECONDS)
         if skipFromLock and not (firstStep and skipFromLock == "start") then
             self.spawnAge = 0 -- Spawn the piece now
         end
